@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In – Meal Buddy</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary:#ff6b35; --secondary:#f7931e; --dark:#1a1a2e; }
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            font-family:'Poppins',sans-serif;
+            background: radial-gradient(ellipse at 70% 30%, rgba(255,107,53,.2) 0%, transparent 55%),
+                        radial-gradient(ellipse at 20% 80%, rgba(247,147,30,.15) 0%, transparent 50%),
+                        var(--dark);
+            min-height:100vh; display:flex; align-items:center; justify-content:center;
+            padding:40px 20px;
+        }
+        .wrapper { display:flex; gap:60px; align-items:center; max-width:900px; width:100%; }
+
+        /* LEFT */
+        .left { flex:1; color:#fff; }
+        .logo { display:flex; align-items:center; gap:10px; font-size:22px; font-weight:800; margin-bottom:48px; text-decoration:none; color:#fff; }
+        .logo span { background:linear-gradient(135deg,var(--primary),var(--secondary)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+        .left h1 { font-size:38px; font-weight:800; line-height:1.2; margin-bottom:16px; }
+        .left h1 em { font-style:normal; background:linear-gradient(135deg,var(--primary),var(--secondary)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+        .left p { color:rgba(255,255,255,.6); font-size:15px; line-height:1.7; margin-bottom:36px; }
+        .testimonial {
+            background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.08);
+            border-radius:16px; padding:24px;
+        }
+        .testimonial p { color:rgba(255,255,255,.8); font-size:14px; line-height:1.7; margin-bottom:14px; font-style:italic; }
+        .t-author { display:flex; align-items:center; gap:10px; }
+        .t-avatar { width:36px; height:36px; border-radius:50%; background:linear-gradient(135deg,var(--primary),var(--secondary)); display:flex; align-items:center; justify-content:center; font-size:16px; }
+        .t-name { font-size:13px; font-weight:600; color:#fff; }
+        .t-role { font-size:12px; color:rgba(255,255,255,.4); }
+
+        /* CARD */
+        .card {
+            flex:1; background:rgba(255,255,255,.06);
+            border:1px solid rgba(255,255,255,.1);
+            border-radius:24px; padding:44px 40px;
+            backdrop-filter:blur(20px);
+        }
+        h2 { color:#fff; font-size:26px; font-weight:800; margin-bottom:6px; }
+        .sub { color:rgba(255,255,255,.5); font-size:14px; margin-bottom:32px; }
+
+        .field { margin-bottom:22px; }
+        label { display:block; color:rgba(255,255,255,.7); font-size:13px; font-weight:600; margin-bottom:8px; }
+        input {
+            width:100%; padding:14px 16px;
+            background:rgba(255,255,255,.07); border:1.5px solid rgba(255,255,255,.12);
+            border-radius:12px; color:#fff; font-size:15px; font-family:'Poppins',sans-serif;
+            outline:none; transition:border-color .2s, background .2s;
+        }
+        input::placeholder { color:rgba(255,255,255,.3); }
+        input:focus { border-color:var(--primary); background:rgba(255,107,53,.07); }
+
+        .btn {
+            width:100%; padding:15px; border-radius:12px;
+            background:linear-gradient(135deg,var(--primary),var(--secondary));
+            color:#fff; font-size:16px; font-weight:700; border:none;
+            cursor:pointer; transition:all .25s; font-family:'Poppins',sans-serif;
+            margin-top:8px;
+        }
+        .btn:hover { transform:translateY(-2px); box-shadow:0 10px 28px rgba(255,107,53,.45); }
+
+        .divider { display:flex; align-items:center; gap:12px; margin:24px 0; }
+        .divider hr { flex:1; border:none; border-top:1px solid rgba(255,255,255,.1); }
+        .divider span { color:rgba(255,255,255,.3); font-size:12px; }
+
+        .hint {
+            background:rgba(255,107,53,.1); border:1px solid rgba(255,107,53,.2);
+            border-radius:12px; padding:14px 16px; font-size:13px;
+            color:rgba(255,255,255,.7); line-height:1.6;
+        }
+        .hint strong { color:var(--primary); }
+
+        .signup-link { text-align:center; margin-top:24px; color:rgba(255,255,255,.5); font-size:13px; }
+        .signup-link a { color:var(--primary); font-weight:600; text-decoration:none; }
+
+        @media(max-width:768px) {
+            .wrapper { flex-direction:column; }
+            .left { display:none; }
+            .card { padding:32px 24px; }
+        }
+    </style>
+</head>
+<body>
+<div class="wrapper">
+    <!-- LEFT -->
+    <div class="left">
+        <a href="/" class="logo">🍽️ <span>MealBuddy</span></a>
+        <h1>Welcome <em>Back!</em></h1>
+        <p>Sign in to your account and pick up right where you left off. Your favourite restaurants are waiting.</p>
+        <div class="testimonial">
+            <p>"Meal Buddy is the only food app I use. The delivery is always on time and the food is always hot!"</p>
+            <div class="t-author">
+                <div class="t-avatar">😊</div>
+                <div>
+                    <div class="t-name">Priya S.</div>
+                    <div class="t-role">Regular Customer</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CARD -->
+    <div class="card">
+        <h2>Sign In</h2>
+        <p class="sub">Enter your credentials to continue</p>
+
+        <form action="{% url 'signin' %}" method="post">
+            {% csrf_token %}
+            <div class="field">
+                <label>Username</label>
+                <input type="text" name="username" placeholder="Your username" required autofocus>
+            </div>
+            <div class="field">
+                <label>Password</label>
+                <input type="password" name="password" placeholder="Your password" required>
+            </div>
+            <button type="submit" class="btn">Sign In →</button>
+        </form>
+
+        <div class="divider"><hr><span>Quick tip</span><hr></div>
+        <div class="hint">
+            <strong>Admin?</strong> Use username <strong>admin</strong> to access the restaurant management panel.
+        </div>
+
+        <div class="signup-link">New here? <a href="/open_signup">Create a free account</a></div>
+    </div>
+</div>
+</body>
+</html>

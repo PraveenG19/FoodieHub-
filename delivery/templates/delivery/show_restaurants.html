@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Restaurants – Meal Buddy</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary:#ff6b35; --secondary:#f7931e; --dark:#0f0f1a; }
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { font-family:'Poppins',sans-serif; background:var(--dark); color:#fff; min-height:100vh; }
+
+        nav {
+            background:rgba(15,15,26,.9); border-bottom:1px solid rgba(255,255,255,.06);
+            padding:16px 48px; display:flex; align-items:center; justify-content:space-between;
+        }
+        .nav-logo { font-size:20px; font-weight:800; }
+        .nav-logo span { background:linear-gradient(135deg,var(--primary),var(--secondary)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+        .add-btn {
+            background:linear-gradient(135deg,var(--primary),var(--secondary));
+            color:#fff; padding:10px 20px; border-radius:50px;
+            text-decoration:none; font-size:14px; font-weight:700; transition:all .25s;
+        }
+        .add-btn:hover { transform:translateY(-2px); box-shadow:0 8px 20px rgba(255,107,53,.4); }
+
+        .container { max-width:1100px; margin:40px auto; padding:0 24px; }
+        .page-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:28px; }
+        .page-header h1 { font-size:24px; font-weight:800; }
+        .count { color:rgba(255,255,255,.4); font-size:14px; font-weight:400; margin-left:10px; }
+
+        .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:24px; }
+        .r-card {
+            background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.08);
+            border-radius:20px; overflow:hidden; transition:all .3s;
+        }
+        .r-card:hover { border-color:rgba(255,107,53,.25); box-shadow:0 12px 36px rgba(0,0,0,.3); }
+        .r-img {
+            width:100%; height:160px; object-fit:cover;
+            background:linear-gradient(135deg,rgba(255,107,53,.15),rgba(247,147,30,.08));
+        }
+        .r-img-ph {
+            width:100%; height:160px;
+            background:linear-gradient(135deg,rgba(255,107,53,.1),rgba(247,147,30,.06));
+            display:flex; align-items:center; justify-content:center; font-size:48px;
+        }
+        .r-body { padding:18px; }
+        .r-name { font-size:17px; font-weight:700; margin-bottom:4px; }
+        .r-cuisine { color:rgba(255,255,255,.5); font-size:13px; margin-bottom:10px; }
+        .r-rating { display:inline-flex; align-items:center; gap:5px; background:rgba(255,193,7,.1); border:1px solid rgba(255,193,7,.2); padding:3px 10px; border-radius:50px; font-size:13px; font-weight:700; color:#ffc107; margin-bottom:16px; }
+        .r-actions { display:flex; gap:8px; flex-wrap:wrap; }
+        .r-actions a {
+            flex:1; min-width:80px; padding:9px 12px; border-radius:10px;
+            text-decoration:none; font-size:12px; font-weight:700; text-align:center;
+            transition:all .2s;
+        }
+        .btn-edit { background:rgba(59,130,246,.15); border:1px solid rgba(59,130,246,.25); color:#60a5fa; }
+        .btn-edit:hover { background:rgba(59,130,246,.25); }
+        .btn-menu { background:rgba(34,197,94,.12); border:1px solid rgba(34,197,94,.2); color:#22c55e; }
+        .btn-menu:hover { background:rgba(34,197,94,.22); }
+        .btn-delete { background:rgba(239,68,68,.1); border:1px solid rgba(239,68,68,.2); color:#ef4444; }
+        .btn-delete:hover { background:rgba(239,68,68,.2); }
+
+        .empty { text-align:center; padding:80px; color:rgba(255,255,255,.3); font-size:18px; }
+        .empty div { font-size:64px; margin-bottom:16px; }
+
+        @media(max-width:768px) { nav, .container { padding-left:20px; padding-right:20px; } }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div class="nav-logo">🍽️ <span>MealBuddy</span></div>
+    <a href="/open_add_restaurant" class="add-btn">+ Add Restaurant</a>
+</nav>
+
+<div class="container">
+    <div class="page-header">
+        <h1>Restaurants <span class="count">{{ restaurantList|length }} total</span></h1>
+    </div>
+
+    {% if restaurantList %}
+    <div class="grid">
+        {% for r in restaurantList %}
+        <div class="r-card">
+            {% if r.picture %}
+                <img class="r-img" src="{{ r.picture }}" alt="{{ r.name }}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                <div class="r-img-ph" style="display:none">🏪</div>
+            {% else %}
+                <div class="r-img-ph">🏪</div>
+            {% endif %}
+            <div class="r-body">
+                <div class="r-name">{{ r.name }}</div>
+                <div class="r-cuisine">{{ r.cuisine }}</div>
+                <div class="r-rating">⭐ {{ r.rating }}</div>
+                <div class="r-actions">
+                    <a href="{% url 'open_update_restaurant' r.id %}" class="btn-edit">✏️ Edit</a>
+                    <a href="{% url 'open_update_menu' r.id %}" class="btn-menu">🍽️ Menu</a>
+                    <a href="{% url 'delete_restaurant' r.id %}" class="btn-delete" onclick="return confirm('Delete {{ r.name }}?')">🗑️ Delete</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty">
+        <div>🏪</div>
+        No restaurants yet. <a href="/open_add_restaurant" style="color:var(--primary)">Add one now →</a>
+    </div>
+    {% endif %}
+</div>
+
+</body>
+</html>

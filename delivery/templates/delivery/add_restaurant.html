@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Restaurant – Meal Buddy</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary:#ff6b35; --secondary:#f7931e; --dark:#0f0f1a; }
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            font-family:'Poppins',sans-serif;
+            background: radial-gradient(ellipse at 30% 40%, rgba(255,107,53,.15) 0%, transparent 55%), var(--dark);
+            min-height:100vh; display:flex; flex-direction:column;
+        }
+        nav {
+            background:rgba(15,15,26,.9); border-bottom:1px solid rgba(255,255,255,.06);
+            padding:16px 48px; display:flex; align-items:center; justify-content:space-between;
+        }
+        .nav-logo { font-size:20px; font-weight:800; }
+        .nav-logo span { background:linear-gradient(135deg,var(--primary),var(--secondary)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+        .nav-back { color:rgba(255,255,255,.6); text-decoration:none; font-size:14px; font-weight:600; }
+        .nav-back:hover { color:#fff; }
+
+        .page { flex:1; display:flex; align-items:center; justify-content:center; padding:48px 24px; }
+        .card {
+            background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.1);
+            border-radius:24px; padding:48px 44px; max-width:520px; width:100%;
+            backdrop-filter:blur(20px);
+        }
+        .card-icon { font-size:40px; margin-bottom:16px; }
+        h2 { font-size:26px; font-weight:800; margin-bottom:6px; }
+        .sub { color:rgba(255,255,255,.5); font-size:14px; margin-bottom:32px; }
+
+        .field { margin-bottom:22px; }
+        label { display:block; color:rgba(255,255,255,.7); font-size:13px; font-weight:600; margin-bottom:8px; }
+        input {
+            width:100%; padding:13px 16px;
+            background:rgba(255,255,255,.07); border:1.5px solid rgba(255,255,255,.12);
+            border-radius:12px; color:#fff; font-size:15px; font-family:'Poppins',sans-serif;
+            outline:none; transition:border-color .2s, background .2s;
+        }
+        input::placeholder { color:rgba(255,255,255,.3); }
+        input:focus { border-color:var(--primary); background:rgba(255,107,53,.07); }
+
+        .preview-box {
+            background:rgba(255,255,255,.04); border:1px dashed rgba(255,255,255,.15);
+            border-radius:12px; padding:16px; margin-top:10px; text-align:center;
+            min-height:80px; display:flex; align-items:center; justify-content:center;
+        }
+        .preview-box img { max-height:120px; border-radius:8px; display:none; }
+        .preview-box span { color:rgba(255,255,255,.3); font-size:13px; }
+
+        .star-row { display:flex; gap:8px; margin-top:4px; }
+        .star { font-size:28px; cursor:pointer; opacity:.3; transition:opacity .15s, transform .15s; }
+        .star.active { opacity:1; transform:scale(1.1); }
+
+        .btn {
+            width:100%; padding:15px; border-radius:12px;
+            background:linear-gradient(135deg,var(--primary),var(--secondary));
+            color:#fff; font-size:16px; font-weight:700; border:none;
+            cursor:pointer; font-family:'Poppins',sans-serif; transition:all .25s; margin-top:8px;
+        }
+        .btn:hover { transform:translateY(-2px); box-shadow:0 10px 28px rgba(255,107,53,.45); }
+    </style>
+</head>
+<body>
+<nav>
+    <a href="/open_show_restaurant" class="nav-back">← Back to Restaurants</a>
+    <div class="nav-logo">🍽️ <span>MealBuddy</span></div>
+    <div style="width:120px"></div>
+</nav>
+
+<div class="page">
+    <div class="card">
+        <div class="card-icon">🏪</div>
+        <h2>Add New Restaurant</h2>
+        <p class="sub">Fill in the details to list a new restaurant on Meal Buddy.</p>
+
+        <form action="{% url 'add_restaurant' %}" method="post">
+            {% csrf_token %}
+            <div class="field">
+                <label>Restaurant Name</label>
+                <input type="text" name="name" placeholder="e.g. Spice Garden" required>
+            </div>
+            <div class="field">
+                <label>Image URL</label>
+                <input type="url" name="picture" id="picInput" placeholder="https://..." oninput="previewImg(this.value)">
+                <div class="preview-box">
+                    <img id="imgPreview" src="" alt="Preview">
+                    <span id="imgHint">Image preview will appear here</span>
+                </div>
+            </div>
+            <div class="field">
+                <label>Cuisine Type</label>
+                <input type="text" name="cuisine" placeholder="e.g. North Indian, Chinese, Italian" required>
+            </div>
+            <div class="field">
+                <label>Rating (0 – 5)</label>
+                <div class="star-row" id="starRow">
+                    <span class="star" onclick="setRating(1)">⭐</span>
+                    <span class="star" onclick="setRating(2)">⭐</span>
+                    <span class="star" onclick="setRating(3)">⭐</span>
+                    <span class="star" onclick="setRating(4)">⭐</span>
+                    <span class="star" onclick="setRating(5)">⭐</span>
+                </div>
+                <input type="hidden" name="rating" id="ratingInput" value="0">
+            </div>
+            <button type="submit" class="btn">Add Restaurant →</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    function previewImg(url) {
+        const img = document.getElementById('imgPreview');
+        const hint = document.getElementById('imgHint');
+        if (url) { img.src = url; img.style.display = 'block'; hint.style.display = 'none'; }
+        else { img.style.display = 'none'; hint.style.display = 'block'; }
+    }
+    function setRating(n) {
+        document.getElementById('ratingInput').value = n;
+        document.querySelectorAll('.star').forEach((s,i) => s.classList.toggle('active', i < n));
+    }
+</script>
+</body>
+</html>

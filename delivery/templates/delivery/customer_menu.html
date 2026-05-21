@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ restaurant.name }} Menu – Meal Buddy</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary:#ff6b35; --secondary:#f7931e; --dark:#0f0f1a; }
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { font-family:'Poppins',sans-serif; background:var(--dark); color:#fff; min-height:100vh; }
+
+        /* NAV */
+        nav {
+            background:rgba(15,15,26,.9); backdrop-filter:blur(16px);
+            border-bottom:1px solid rgba(255,255,255,.06);
+            padding:16px 48px; display:flex; align-items:center; justify-content:space-between;
+            position:sticky; top:0; z-index:50;
+        }
+        .nav-back { display:flex; align-items:center; gap:8px; color:rgba(255,255,255,.7); text-decoration:none; font-size:14px; font-weight:600; transition:color .2s; }
+        .nav-back:hover { color:#fff; }
+        .nav-logo { font-size:18px; font-weight:800; }
+        .nav-logo span { background:linear-gradient(135deg,var(--primary),var(--secondary)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+        .cart-btn {
+            display:flex; align-items:center; gap:8px;
+            background:linear-gradient(135deg,var(--primary),var(--secondary));
+            color:#fff; padding:10px 20px; border-radius:50px;
+            text-decoration:none; font-size:14px; font-weight:700; transition:all .25s;
+        }
+        .cart-btn:hover { transform:translateY(-2px); box-shadow:0 8px 20px rgba(255,107,53,.4); }
+
+        /* RESTAURANT HEADER */
+        .r-header {
+            background:linear-gradient(135deg,rgba(255,107,53,.15),rgba(247,147,30,.08));
+            border-bottom:1px solid rgba(255,255,255,.06);
+            padding:48px 48px 36px;
+        }
+        .r-header h1 { font-size:32px; font-weight:800; margin-bottom:8px; }
+        .r-header h1 span { background:linear-gradient(135deg,var(--primary),var(--secondary)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+        .r-meta { display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+        .badge {
+            display:flex; align-items:center; gap:6px;
+            padding:6px 14px; border-radius:50px; font-size:13px; font-weight:600;
+        }
+        .badge-rating { background:rgba(255,193,7,.12); border:1px solid rgba(255,193,7,.2); color:#ffc107; }
+        .badge-open { background:rgba(34,197,94,.12); border:1px solid rgba(34,197,94,.2); color:#22c55e; }
+
+        /* FILTER */
+        .filter-bar { display:flex; gap:10px; padding:24px 48px; flex-wrap:wrap; }
+        .chip {
+            padding:8px 18px; border-radius:50px; font-size:13px; font-weight:600;
+            cursor:pointer; transition:all .2s; border:1.5px solid rgba(255,255,255,.12);
+            color:rgba(255,255,255,.6); background:transparent;
+        }
+        .chip.active, .chip:hover { background:linear-gradient(135deg,var(--primary),var(--secondary)); color:#fff; border-color:transparent; }
+
+        /* GRID */
+        .section { padding:0 48px 60px; }
+        .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:24px; }
+
+        .item-card {
+            background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.08);
+            border-radius:20px; overflow:hidden; transition:all .3s;
+        }
+        .item-card:hover { transform:translateY(-5px); box-shadow:0 20px 50px rgba(0,0,0,.4); border-color:rgba(255,107,53,.25); }
+        .item-img {
+            width:100%; height:160px; object-fit:cover;
+            background:linear-gradient(135deg,rgba(255,107,53,.15),rgba(247,147,30,.08));
+        }
+        .item-img-placeholder {
+            width:100%; height:160px;
+            background:linear-gradient(135deg,rgba(255,107,53,.1),rgba(247,147,30,.06));
+            display:flex; align-items:center; justify-content:center; font-size:48px;
+        }
+        .item-body { padding:18px; }
+        .item-top { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:8px; }
+        .item-name { font-size:16px; font-weight:700; }
+        .veg-dot {
+            width:20px; height:20px; border-radius:4px; flex-shrink:0;
+            border:2px solid; display:flex; align-items:center; justify-content:center;
+        }
+        .veg-dot.veg { border-color:#22c55e; }
+        .veg-dot.veg::after { content:''; width:10px; height:10px; border-radius:50%; background:#22c55e; display:block; }
+        .veg-dot.nonveg { border-color:#ef4444; }
+        .veg-dot.nonveg::after { content:''; width:10px; height:10px; border-radius:50%; background:#ef4444; display:block; }
+        .item-desc { color:rgba(255,255,255,.5); font-size:13px; line-height:1.5; margin-bottom:14px; }
+        .item-footer { display:flex; align-items:center; justify-content:space-between; }
+        .item-price { font-size:20px; font-weight:800; background:linear-gradient(135deg,var(--primary),var(--secondary)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+        .add-btn {
+            display:flex; align-items:center; gap:6px;
+            background:linear-gradient(135deg,var(--primary),var(--secondary));
+            color:#fff; padding:9px 18px; border-radius:10px;
+            text-decoration:none; font-size:13px; font-weight:700; transition:all .25s;
+        }
+        .add-btn:hover { transform:scale(1.05); box-shadow:0 6px 18px rgba(255,107,53,.4); }
+
+        .empty { text-align:center; padding:80px; color:rgba(255,255,255,.3); font-size:18px; }
+        .empty div { font-size:64px; margin-bottom:16px; }
+
+        @media(max-width:768px) {
+            nav, .r-header, .filter-bar, .section { padding-left:20px; padding-right:20px; }
+        }
+    </style>
+</head>
+<body>
+
+<nav>
+    <a href="javascript:history.back()" class="nav-back">← Back</a>
+    <div class="nav-logo">🍽️ <span>MealBuddy</span></div>
+    <a href="{% url 'show_cart' username %}" class="cart-btn">🛒 View Cart</a>
+</nav>
+
+<div class="r-header">
+    <h1><span>{{ restaurant.name }}</span></h1>
+    <div class="r-meta">
+        <div class="badge badge-rating">⭐ {{ restaurant.rating }}</div>
+        <div class="badge badge-open">🟢 Open Now</div>
+        <div class="badge" style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.6);">🍽️ {{ itemList|length }} items</div>
+    </div>
+</div>
+
+<div class="filter-bar">
+    <div class="chip active" onclick="filterMenu(this,'all')">All Items</div>
+    <div class="chip" onclick="filterMenu(this,'veg')">🟢 Veg Only</div>
+    <div class="chip" onclick="filterMenu(this,'nonveg')">🔴 Non-Veg</div>
+</div>
+
+<div class="section">
+    {% if itemList %}
+    <div class="grid" id="menuGrid">
+        {% for item in itemList %}
+        <div class="item-card" data-veg="{{ item.vegeterian|yesno:'veg,nonveg' }}">
+            {% if item.picture %}
+                <img class="item-img" src="{{ item.picture }}" alt="{{ item.name }}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                <div class="item-img-placeholder" style="display:none">🍽️</div>
+            {% else %}
+                <div class="item-img-placeholder">🍽️</div>
+            {% endif %}
+            <div class="item-body">
+                <div class="item-top">
+                    <div class="item-name">{{ item.name }}</div>
+                    <div class="veg-dot {% if item.vegeterian %}veg{% else %}nonveg{% endif %}"></div>
+                </div>
+                <div class="item-desc">{{ item.description }}</div>
+                <div class="item-footer">
+                    <div class="item-price">₹{{ item.price }}</div>
+                    <a href="{% url 'add_to_cart' item.id username %}" class="add-btn">+ Add</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty">
+        <div>🍽️</div>
+        No items on the menu yet.
+    </div>
+    {% endif %}
+</div>
+
+<script>
+    function filterMenu(el, type) {
+        document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+        el.classList.add('active');
+        document.querySelectorAll('.item-card').forEach(c => {
+            c.style.display = (type === 'all' || c.dataset.veg === type) ? '' : 'none';
+        });
+    }
+</script>
+</body>
+</html>

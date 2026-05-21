@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout – Meal Buddy</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <style>
+        :root { --primary:#ff6b35; --secondary:#f7931e; --dark:#0f0f1a; }
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { font-family:'Poppins',sans-serif; background:var(--dark); color:#fff; min-height:100vh; }
+
+        nav {
+            background:rgba(15,15,26,.9); backdrop-filter:blur(16px);
+            border-bottom:1px solid rgba(255,255,255,.06);
+            padding:16px 48px; display:flex; align-items:center; justify-content:space-between;
+        }
+        .nav-logo { font-size:20px; font-weight:800; }
+        .nav-logo span { background:linear-gradient(135deg,var(--primary),var(--secondary)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+
+        /* STEPS */
+        .checkout-steps {
+            display:flex; align-items:center; justify-content:center;
+            gap:0; padding:32px 48px; border-bottom:1px solid rgba(255,255,255,.06);
+        }
+        .cs { display:flex; align-items:center; gap:10px; }
+        .cs-dot {
+            width:36px; height:36px; border-radius:50%;
+            display:flex; align-items:center; justify-content:center;
+            font-size:14px; font-weight:700;
+        }
+        .cs-dot.done { background:linear-gradient(135deg,var(--primary),var(--secondary)); color:#fff; }
+        .cs-dot.active { background:rgba(255,107,53,.2); border:2px solid var(--primary); color:var(--primary); }
+        .cs-dot.inactive { background:rgba(255,255,255,.08); color:rgba(255,255,255,.3); }
+        .cs-label { font-size:13px; font-weight:600; color:rgba(255,255,255,.6); }
+        .cs-label.active { color:#fff; }
+        .cs-line { width:60px; height:2px; background:rgba(255,255,255,.1); margin:0 8px; }
+        .cs-line.done { background:linear-gradient(90deg,var(--primary),var(--secondary)); }
+
+        .page { max-width:900px; margin:40px auto; padding:0 24px; display:grid; grid-template-columns:1fr 340px; gap:28px; align-items:start; }
+
+        /* LEFT */
+        .left-panel h2 { font-size:20px; font-weight:800; margin-bottom:20px; }
+        .order-card {
+            background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.08);
+            border-radius:20px; overflow:hidden; margin-bottom:20px;
+        }
+        .order-card-header {
+            padding:16px 20px; border-bottom:1px solid rgba(255,255,255,.06);
+            font-size:14px; font-weight:700; color:rgba(255,255,255,.7);
+            display:flex; align-items:center; gap:8px;
+        }
+        .order-item { display:flex; justify-content:space-between; padding:14px 20px; border-bottom:1px solid rgba(255,255,255,.05); font-size:14px; }
+        .order-item:last-child { border-bottom:none; }
+        .order-item span:first-child { color:rgba(255,255,255,.8); }
+        .order-item span:last-child { font-weight:700; color:#fff; }
+
+        /* RIGHT */
+        .summary {
+            background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.08);
+            border-radius:20px; padding:28px; position:sticky; top:24px;
+        }
+        .summary h2 { font-size:18px; font-weight:800; margin-bottom:24px; }
+        .s-row { display:flex; justify-content:space-between; margin-bottom:14px; font-size:14px; color:rgba(255,255,255,.6); }
+        .s-row.total { border-top:1px solid rgba(255,255,255,.1); padding-top:14px; margin-top:6px; font-size:20px; font-weight:800; color:#fff; }
+        .s-row.total span:last-child { background:linear-gradient(135deg,var(--primary),var(--secondary)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+
+        .pay-btn {
+            display:block; width:100%; padding:16px; margin-top:20px;
+            background:linear-gradient(135deg,var(--primary),var(--secondary));
+            color:#fff; border:none; border-radius:14px; font-size:16px; font-weight:700;
+            cursor:pointer; font-family:'Poppins',sans-serif; transition:all .25s;
+        }
+        .pay-btn:hover { transform:translateY(-2px); box-shadow:0 10px 28px rgba(255,107,53,.45); }
+
+        .secure-badges { display:flex; justify-content:center; gap:16px; margin-top:16px; }
+        .s-badge { display:flex; align-items:center; gap:5px; font-size:11px; color:rgba(255,255,255,.4); }
+
+        .error-box {
+            background:rgba(239,68,68,.1); border:1px solid rgba(239,68,68,.25);
+            border-radius:16px; padding:24px; text-align:center; color:#ef4444;
+            font-size:16px; font-weight:600; max-width:500px; margin:80px auto;
+        }
+
+        @media(max-width:768px) {
+            .page { grid-template-columns:1fr; }
+            nav, .checkout-steps { padding-left:20px; padding-right:20px; }
+            .cs-line { width:30px; }
+        }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div style="width:80px"></div>
+    <div class="nav-logo">🍽️ <span>MealBuddy</span></div>
+    <div style="width:80px;text-align:right;font-size:13px;color:rgba(255,255,255,.5)">{{ username }}</div>
+</nav>
+
+<!-- CHECKOUT STEPS -->
+<div class="checkout-steps">
+    <div class="cs">
+        <div class="cs-dot done">✓</div>
+        <div class="cs-label">Cart</div>
+    </div>
+    <div class="cs-line done"></div>
+    <div class="cs">
+        <div class="cs-dot active">2</div>
+        <div class="cs-label active">Checkout</div>
+    </div>
+    <div class="cs-line"></div>
+    <div class="cs">
+        <div class="cs-dot inactive">3</div>
+        <div class="cs-label">Confirmed</div>
+    </div>
+</div>
+
+{% if error %}
+<div class="error-box">⚠️ {{ error }}</div>
+{% else %}
+<div class="page">
+    <!-- LEFT -->
+    <div class="left-panel">
+        <h2>Review Your Order</h2>
+        <div class="order-card">
+            <div class="order-card-header">🛒 Items in your order</div>
+            {% for item in cart_items %}
+            <div class="order-item">
+                <span>{{ item.name }}</span>
+                <span>₹{{ item.price }}</span>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- RIGHT -->
+    <div class="summary">
+        <h2>Payment Summary</h2>
+        <div class="s-row"><span>Subtotal</span><span>₹{{ total_price }}</span></div>
+        <div class="s-row"><span>Delivery</span><span style="color:#22c55e">FREE</span></div>
+        <div class="s-row"><span>Taxes</span><span>Included</span></div>
+        <div class="s-row total"><span>Total</span><span>₹{{ total_price }}</span></div>
+        <button id="rzp-button" class="pay-btn">🔒 Pay ₹{{ total_price }} Securely</button>
+        <div class="secure-badges">
+            <div class="s-badge">🔒 SSL Secured</div>
+            <div class="s-badge">✅ Razorpay</div>
+            <div class="s-badge">🛡️ Safe</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    var options = {
+        "key": "{{ razorpay_key_id }}",
+        "amount": "{{ amount }}00",
+        "currency": "INR",
+        "name": "Meal Buddy",
+        "description": "Order Payment",
+        "order_id": "{{ order_id }}",
+        "handler": function (response) {
+            window.location.href = "{% url 'orders' username %}";
+        },
+        "prefill": { "name": "{{ username }}", "email": "customer@example.com", "contact": "9999999999" },
+        "theme": { "color": "#ff6b35" }
+    };
+    var rzp = new Razorpay(options);
+    document.getElementById('rzp-button').onclick = function(e) { rzp.open(); e.preventDefault(); }
+</script>
+{% endif %}
+
+</body>
+</html>

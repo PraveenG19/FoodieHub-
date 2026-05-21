@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel – Meal Buddy</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary:#ff6b35; --secondary:#f7931e; --dark:#0f0f1a; }
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { font-family:'Poppins',sans-serif; background:var(--dark); color:#fff; min-height:100vh; }
+
+        nav {
+            background:rgba(15,15,26,.95); border-bottom:1px solid rgba(255,255,255,.06);
+            padding:16px 48px; display:flex; align-items:center; justify-content:space-between;
+        }
+        .nav-logo { font-size:20px; font-weight:800; }
+        .nav-logo span { background:linear-gradient(135deg,var(--primary),var(--secondary)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+        .admin-badge { background:rgba(255,107,53,.15); border:1px solid rgba(255,107,53,.3); color:var(--primary); padding:6px 14px; border-radius:50px; font-size:12px; font-weight:700; }
+
+        .hero {
+            background:linear-gradient(135deg,rgba(255,107,53,.12),rgba(247,147,30,.08));
+            border-bottom:1px solid rgba(255,255,255,.06);
+            padding:52px 48px;
+        }
+        .hero h1 { font-size:32px; font-weight:800; margin-bottom:8px; }
+        .hero h1 span { background:linear-gradient(135deg,var(--primary),var(--secondary)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+        .hero p { color:rgba(255,255,255,.55); font-size:15px; }
+
+        .container { max-width:900px; margin:48px auto; padding:0 24px; }
+        h2 { font-size:18px; font-weight:700; margin-bottom:24px; color:rgba(255,255,255,.8); }
+
+        .action-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:20px; }
+        .action-card {
+            background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.08);
+            border-radius:20px; padding:32px 28px; text-decoration:none; color:#fff;
+            transition:all .3s; display:block;
+        }
+        .action-card:hover { transform:translateY(-5px); border-color:rgba(255,107,53,.35); box-shadow:0 16px 40px rgba(0,0,0,.3); background:rgba(255,107,53,.07); }
+        .action-icon {
+            width:56px; height:56px; border-radius:16px;
+            background:linear-gradient(135deg,var(--primary),var(--secondary));
+            display:flex; align-items:center; justify-content:center;
+            font-size:26px; margin-bottom:20px;
+        }
+        .action-card h3 { font-size:17px; font-weight:700; margin-bottom:8px; }
+        .action-card p { color:rgba(255,255,255,.5); font-size:13px; line-height:1.6; }
+        .action-arrow { margin-top:20px; color:var(--primary); font-size:13px; font-weight:700; }
+
+        @media(max-width:768px) { nav, .hero, .container { padding-left:20px; padding-right:20px; } }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div class="nav-logo">🍽️ <span>MealBuddy</span></div>
+    <div class="admin-badge">⚙️ Admin Panel</div>
+</nav>
+
+<div class="hero">
+    <h1>Welcome, <span>Admin</span> 👋</h1>
+    <p>Manage your restaurants, menus, and more from here.</p>
+</div>
+
+<div class="container">
+    <h2>Quick Actions</h2>
+    <div class="action-grid">
+        <a href="open_add_restaurant" class="action-card">
+            <div class="action-icon">➕</div>
+            <h3>Add Restaurant</h3>
+            <p>Register a new restaurant with name, cuisine, rating, and image.</p>
+            <div class="action-arrow">Get started →</div>
+        </a>
+        <a href="open_show_restaurant" class="action-card">
+            <div class="action-icon">🏪</div>
+            <h3>Manage Restaurants</h3>
+            <p>View, update, delete restaurants and manage their menus.</p>
+            <div class="action-arrow">View all →</div>
+        </a>
+    </div>
+</div>
+
+</body>
+</html>
